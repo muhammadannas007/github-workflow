@@ -1,0 +1,23 @@
+name: sms-frontend workflow
+
+on:
+  push:
+    branches:
+      - develop  
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+
+     - name: SSH and deploy for frontend
+       uses: appleboy/ssh-action@master
+       with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.HOST_USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        port: ${{ secrets.PORT }}
+        script: |
+          cd support-management-system-frontend
+          git pull https://${{ secrets.USER_NAME }}:${{ secrets.PASSWORD }}@github.com/whizpool/support-management-system-frontend.git develop
+          docker-compose up --build -d
+          docker system prune --volumes -f
